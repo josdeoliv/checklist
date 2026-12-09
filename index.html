@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>Checklist Inspecao Veicular</title>
+  <link rel="manifest" href="manifest.json">
+  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }</script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --sim: #16a34a;
+      --nao: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 30px; }
+
+    header { background: var(--primary); color: white; padding: 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    header h1 { font-size: 1.15rem; }
+    header p { font-size: 0.78rem; opacity: 0.85; margin-top: 2px; }
+
+    .tabs { display: flex; background: #172554; }
+    .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; color: #93c5fd; font-weight: 600; font-size: 0.9rem; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab-btn.active { color: white; border-bottom-color: #60a5fa; background: rgba(255,255,255,0.08); }
+
+    .container { max-width: 650px; margin: 0 auto; padding: 12px; }
+
+    .section-card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 4px solid var(--primary); }
+    .section-title { font-size: 0.98rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+
+    .btn-all-sim { font-size: 0.72rem; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; cursor: pointer; font-weight: 600; color: var(--primary); }
+
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    input[type="text"], input[type="date"], input[type="time"], textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; }
+
+    .row { display: flex; gap: 8px; }
+    .row > .form-group { flex: 1; }
+
+    .tipo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tipo-option { display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--border); padding: 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .tipo-option input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .check-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; gap: 8px; }
+    .check-item:last-of-type { border-bottom: none; }
+    .check-label { font-size: 0.88rem; flex: 1; }
+
+    .yn-group { display: flex; gap: 6px; flex-shrink: 0; }
+    .yn-label { cursor: pointer; }
+    .yn-label input { display: none; }
+    .yn-label span { display: inline-block; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem; font-weight: 700; background: #f8fafc; color: var(--text-muted); user-select: none; }
+    .yn-label input[value="SIM"]:checked + span { background: var(--sim); color: white; border-color: var(--sim); }
+    .yn-label input[value="NAO"]:checked + span { background: var(--nao); color: white; border-color: var(--nao); }
+
+    .obs-input { margin-top: 8px; background: #fffbeb; }
+
+    .btn-save { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; background: var(--primary); color: white; margin-top: 6px; }
+
+    .status-group { display: flex; gap: 10px; margin: 10px 0; }
+    .status-option { flex: 1; cursor: pointer; }
+    .status-option input { display: none; }
+    .status-option span { display: block; padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-weight: 700; text-align: center; background: #f8fafc; }
+    .status-option input[value="Aprovado"]:checked + span { background: #dcfce7; border-color: var(--sim); color: var(--sim); }
+    .status-option input[value="Reprovado"]:checked + span { background: #fee2e2; border-color: var(--nao); color: var(--nao); }
+
+    .hidden { display: none; }
+    .saved-card { background: white; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 5px solid var(--primary); }
+    .saved-card.aprovado { border-left-color: var(--sim); }
+    .saved-card.reprovado { border-left-color: var(--nao); }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; color: white; }
+    .badge-aprovado { background: var(--sim); }
+    .badge-reprovado { background: var(--nao); }
+    .badge-pendente { background: #64748b; }
+    .saved-actions { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+    .btn-sm { padding: 8px; font-size: 0.82rem; border-radius: 6px; flex: 1; border: none; font-weight: 600; cursor: pointer; }
+    .btn-share { background: #dbeafe; color: #1e40af; }
+    .btn-del { background: #fee2e2; color: var(--nao); flex: 0.35; }
+
+    /* Diagrama Visual dos Pneus */
+    .truck-diagram {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .axle-label { font-size: 0.72rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+    .axle-row { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+    .axle-bar { height: 6px; width: 45px; background: #94a3b8; border-radius: 3px; }
+    .tire-pair { display: flex; gap: 4px; }
+    .tire-btn {
+      width: 38px;
+      height: 54px;
+      border-radius: 6px;
+      border: 2px solid #475569;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.65rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+    .tire-btn[data-status="BOM"] { background: #16a34a; color: white; border-color: #14532d; }
+    .tire-btn[data-status="ATENCAO"] { background: #eab308; color: #1e293b; border-color: #854d0e; }
+    .tire-btn[data-status="RUIM"] { background: #dc2626; color: white; border-color: #7f1d1d; }
+    .tire-legend { display: flex; gap: 10px; font-size: 0.75rem; justify-content: center; margin-bottom: 8px; font-weight: bold; flex-wrap: wrap; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+
+    /* Assinatura / Emblema no canto inferior direito */
+    .app-footer {
+      max-width: 650px;
+      margin: 4px auto 0;
+      padding: 4px 12px 12px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .signature-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      user-select: none;
+    }
+    .signature-badge svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Checklist de Inspe&ccedil;&atilde;o Veicular</h1>
+    <p>100% Offline &bull; Salvo na mem&oacute;ria do aparelho</p>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabNovo" onclick="mudarAba('novo')">+ Nova Inspe&ccedil;&atilde;o</button>
+    <button type="button" class="tab-btn" id="tabLista" onclick="mudarAba('lista')">Salvas (<span id="contadorSalvas">0</span>)</button>
+  </div>
+
+  <!-- ABA 1: NOVA INSPECAO -->
+  <div class="container" id="viewNovo">
+    <form id="formChecklist" onsubmit="salvarInspecao(event)">
+
+      <!-- TIPO DE VEICULO -->
+      <div class="section-card">
+        <div class="section-title">Tipo de Ve&iacute;culo</div>
+        <div class="tipo-grid">
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Cavalinho"> Cavalinho</label>
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Bau Seco"> Ba&uacute; Seco</label>
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Bau Frigorifico"> Ba&uacute; Frigor&iacute;fico</label>
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Graneleiro"> Graneleiro</label>
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="BI-TREM"> BI-TREM</label>
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="SIDER"> SIDER</label>
+        </div>
+      </div>
+
+      <!-- IDENTIFICACAO -->
+      <div class="section-card">
+        <div class="section-title">Identifica&ccedil;&atilde;o</div>
+        <div class="row">
+          <div class="form-group">
+            <label>Data *</label>
+            <input type="date" id="dataInspecao" required>
+          </div>
+          <div class="form-group">
+            <label>Placa Cavalo *</label>
+            <input type="text" id="placaCavalo" placeholder="ABC-1D23" required style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label>Placa Carreta</label>
+            <input type="text" id="placaCarreta" placeholder="XYZ-9E87" style="text-transform: uppercase;">
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label>Motorista *</label>
+            <input type="text" id="motorista" placeholder="Nome do motorista" required>
+          </div>
+          <div class="form-group">
+            <label>Inspecionado por *</label>
+            <input type="text" id="inspetor" placeholder="Nome do inspetor" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. DOCS. MOTORISTA -->
+      <div class="section-card" data-secao="Docs. Motorista">
+        <div class="section-title">
+          <span>Docs. Motorista</span>
+          <button type="button" class="btn-all-sim" onclick="marcarSecaoSim(this)">Marcar todos SIM</button>
+        </div>
+        <div class="check-item"><span class="check-label">Carteira de Habilita&ccedil;&atilde;o</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dm_1" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dm_1" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Carteira de Identidade</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dm_2" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dm_2" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Certificado MOPP</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dm_3" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dm_3" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Validade MOPP</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dm_4" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dm_4" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Menor no ve&iacute;culo?</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dm_5" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dm_5" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <input type="text" class="obs-input" placeholder="OBS (Docs. Motorista):">
+      </div>
+
+      <!-- 2. DOCS. DA CARGA -->
+      <div class="section-card" data-secao="Docs. Da Carga">
+        <div class="section-title"><span>Docs. Da Carga</span><button type="button" class="btn-all-sim" onclick="marcarSecaoSim(this)">Marcar todos SIM</button></div>
+        <div class="check-item"><span class="check-label">Nota Fiscal</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dc_1" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dc_1" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Envelope de Emerg&ecirc;ncia</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dc_2" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dc_2" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">CRTC/BR</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dc_3" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dc_3" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Seguros Obrigat&oacute;rios</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dc_4" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dc_4" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Carga Conferida</span><div class="yn-group"><label class="yn-label"><input type="radio" name="dc_5" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="dc_5" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <input type="text" class="obs-input" placeholder="OBS (Docs. Da Carga):">
+      </div>
+
+      <!-- 3. CHECKLIST CAVALO -->
+      <div class="section-card" data-secao="Checklist Cavalo">
+        <div class="section-title"><span>Checklist Cavalo</span><button type="button" class="btn-all-sim" onclick="marcarSecaoSim(this)">Marcar todos SIM</button></div>
+        <div class="check-item"><span class="check-label">N&iacute;vel e press&atilde;o &oacute;leo motor</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_1" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_1" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Parabrisa</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_2" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_2" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Limpador do parabrisa</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_3" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_3" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Retrovisores</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_4" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_4" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Far&oacute;is</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_5" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_5" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Luzes alerta dianteira</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_6" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_6" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Luzes alerta traseira</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_7" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_7" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Luz de freio e r&eacute;</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_8" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_8" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Buzina / Alarme de r&eacute;</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_9" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_9" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Extintor de inc&ecirc;ndio (validade/lacre)</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_10" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_10" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Cinto de seguran&ccedil;a</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_11" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_11" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Tac&oacute;grafo</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_12" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_12" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Tri&acirc;ngulo / Macaco / Chave de roda</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_13" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_13" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Vazamentos (ar / &oacute;leo / &aacute;gua)</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cv_14" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cv_14" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <input type="text" class="obs-input" placeholder="OBS (Checklist Cavalo):">
+      </div>
+
+      <!-- 4. CHECKLIST CARRETA -->
+      <div class="section-card" data-secao="Checklist Carreta">
+        <div class="section-title"><span>Checklist Carreta</span><button type="button" class="btn-all-sim" onclick="marcarSecaoSim(this)">Marcar todos SIM</button></div>
+        <div class="check-item"><span class="check-label">Assoalho sem furos / limpo</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cr_1" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cr_1" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Lona / Sider / Portas sem avarias</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cr_2" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cr_2" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Ilumina&ccedil;&atilde;o traseira e lateral</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cr_3" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cr_3" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Faixas refletivas e para-choque</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cr_4" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cr_4" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Pino rei e quinta roda</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cr_5" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cr_5" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <div class="check-item"><span class="check-label">Mangueiras de freio e el&eacute;trica</span><div class="yn-group"><label class="yn-label"><input type="radio" name="cr_6" value="SIM"><span>SIM</span></label><label class="yn-label"><input type="radio" name="cr_6" value="NAO"><span>N&Atilde;O</span></label></div></div>
+        <input type="text" class="obs-input" placeholder="OBS (Checklist Carreta):">
+      </div>
+
+      <!-- 5. DIAGRAMA VISUAL DOS PNEUS -->
+      <div class="section-card" data-secao="Pneus">
+        <div class="section-title">
+          <span>Inspe&ccedil;&atilde;o de Pneus</span>
+          <button type="button" class="btn-all-sim" onclick="marcarTodosPneusBom()">Todos OK</button>
+        </div>
+        <div class="tire-legend">
+          <span><i class="dot" style="background:#16a34a"></i>BOM (OK)</span>
+          <span><i class="dot" style="background:#eab308"></i>ATEN&Ccedil;&Atilde;O</span>
+          <span><i class="dot" style="background:#dc2626"></i>RUIM</span>
+        </div>
+        <div class="truck-diagram">
+          <div class="axle-label">1&ordm; Eixo - Direcional (Cavalo)</div>
+          <div class="axle-row">
+            <button type="button" class="tire-btn" data-pneu="1E" onclick="alternarPneu(this)">1E<span>-</span></button>
+            <div class="axle-bar"></div>
+            <button type="button" class="tire-btn" data-pneu="1D" onclick="alternarPneu(this)">1D<span>-</span></button>
+          </div>
+
+          <div class="axle-label">2&ordm; Eixo - Tra&ccedil;&atilde;o (Cavalo)</div>
+          <div class="axle-row">
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="2EE" onclick="alternarPneu(this)">2EE<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="2EI" onclick="alternarPneu(this)">2EI<span>-</span></button>
+            </div>
+            <div class="axle-bar"></div>
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="2DI" onclick="alternarPneu(this)">2DI<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="2DE" onclick="alternarPneu(this)">2DE<span>-</span></button>
+            </div>
+          </div>
+
+          <div class="axle-label">3&ordm; Eixo - Truck (Cavalo)</div>
+          <div class="axle-row">
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="3EE" onclick="alternarPneu(this)">3EE<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="3EI" onclick="alternarPneu(this)">3EI<span>-</span></button>
+            </div>
+            <div class="axle-bar"></div>
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="3DI" onclick="alternarPneu(this)">3DI<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="3DE" onclick="alternarPneu(this)">3DE<span>-</span></button>
+            </div>
+          </div>
+
+          <div class="axle-label">Eixos Carreta (1&ordm; ao 3&ordm;)</div>
+          <div class="axle-row">
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="C1EE" onclick="alternarPneu(this)">C1EE<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="C1EI" onclick="alternarPneu(this)">C1EI<span>-</span></button>
+            </div>
+            <div class="axle-bar"></div>
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="C1DI" onclick="alternarPneu(this)">C1DI<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="C1DE" onclick="alternarPneu(this)">C1DE<span>-</span></button>
+            </div>
+          </div>
+
+          <div class="axle-row">
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="C2EE" onclick="alternarPneu(this)">C2EE<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="C2EI" onclick="alternarPneu(this)">C2EI<span>-</span></button>
+            </div>
+            <div class="axle-bar"></div>
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="C2DI" onclick="alternarPneu(this)">C2DI<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="C2DE" onclick="alternarPneu(this)">C2DE<span>-</span></button>
+            </div>
+          </div>
+
+          <div class="axle-row">
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="C3EE" onclick="alternarPneu(this)">C3EE<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="C3EI" onclick="alternarPneu(this)">C3EI<span>-</span></button>
+            </div>
+            <div class="axle-bar"></div>
+            <div class="tire-pair">
+              <button type="button" class="tire-btn" data-pneu="C3DI" onclick="alternarPneu(this)">C3DI<span>-</span></button>
+              <button type="button" class="tire-btn" data-pneu="C3DE" onclick="alternarPneu(this)">C3DE<span>-</span></button>
+            </div>
+          </div>
+
+          <div class="axle-label">Estepes</div>
+          <div class="axle-row">
+            <button type="button" class="tire-btn" data-pneu="EST1" onclick="alternarPneu(this)">EST1<span>-</span></button>
+            <button type="button" class="tire-btn" data-pneu="EST2" onclick="alternarPneu(this)">EST2<span>-</span></button>
+          </div>
+        </div>
+        <input type="text" class="obs-input" id="obsPneus" placeholder="OBS (Pneus / Sulcos / Calibragem):">
+      </div>
+
+      <!-- 6. CONCLUSAO E SALVAR -->
+      <div class="section-card">
+        <div class="section-title">Resultado da Inspe&ccedil;&atilde;o</div>
+        <div class="status-group">
+          <label class="status-option">
+            <input type="radio" name="resultadoFinal" value="Aprovado" required>
+            <span>APROVADO</span>
+          </label>
+          <label class="status-option">
+            <input type="radio" name="resultadoFinal" value="Reprovado" required>
+            <span>REPROVADO</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label>Observa&ccedil;&otilde;es Gerais</label>
+          <textarea id="obsGeral" rows="3" placeholder="Anotacoes gerais da inspecao..."></textarea>
+        </div>
+        <button type="submit" class="btn-save">Salvar Inspe&ccedil;&atilde;o</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- ABA 2: INSPECOES SALVAS -->
+  <div class="container hidden" id="viewLista">
+    <div id="listaSalvas"></div>
+  </div>
+
+  <!-- ASSINATURA / EMBLEMA -->
+  <footer class="app-footer">
+    <div class="signature-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+      <span>JosdeOliv</span>
+    </div>
+  </footer>
+
+  <script>
+    var STORAGE_KEY = 'checklists_veiculares_v1';
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('dataInspecao').valueAsDate = new Date();
+      atualizarLista();
+    });
+
+    function mudarAba(aba) {
+      var isNovo = (aba === 'novo');
+      document.getElementById('viewNovo').classList.toggle('hidden', !isNovo);
+      document.getElementById('viewLista').classList.toggle('hidden', isNovo);
+      document.getElementById('tabNovo').classList.toggle('active', isNovo);
+      document.getElementById('tabLista').classList.toggle('active', !isNovo);
+      if (!isNovo) atualizarLista();
+    }
+
+    function marcarSecaoSim(btn) {
+      var card = btn.closest('.section-card');
+      var radiosSim = card.querySelectorAll('input[type="radio"][value="SIM"]');
+      for (var i = 0; i < radiosSim.length; i++) {
+        radiosSim[i].checked = true;
+      }
+    }
+
+    function alternarPneu(btn) {
+      var ordem = ['', 'BOM', 'ATENCAO', 'RUIM'];
+      var siglas = { '': '-', 'BOM': 'OK', 'ATENCAO': 'ATN', 'RUIM': 'RUIM' };
+      var atual = btn.getAttribute('data-status') || '';
+      var proximo = ordem[(ordem.indexOf(atual) + 1) % ordem.length];
+      btn.setAttribute('data-status', proximo);
+      btn.querySelector('span').textContent = siglas[proximo];
+    }
+
+    function marcarTodosPneusBom() {
+      var botoes = document.querySelectorAll('.tire-btn');
+      for (var i = 0; i < botoes.length; i++) {
+        botoes[i].setAttribute('data-status', 'BOM');
+        botoes[i].querySelector('span').textContent = 'OK';
+      }
+    }
+
+    function obterSalvas() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function salvarInspecao(e) {
+      e.preventDefault();
+
+      var tipos = [];
+      var checksTipo = document.querySelectorAll('input[name="tipoVeiculo"]:checked');
+      for (var i = 0; i < checksTipo.length; i++) {
+        tipos.push(checksTipo[i].value);
+      }
+
+      var secoes = [];
+      var cards = document.querySelectorAll('.section-card[data-secao]');
+      for (var c = 0; c < cards.length; c++) {
+        var card = cards[c];
+        var nomeSecao = card.getAttribute('data-secao');
+        if (nomeSecao === 'Pneus') continue;
+
+        var itens = [];
+        var checkItems = card.querySelectorAll('.check-item');
+        for (var j = 0; j < checkItems.length; j++) {
+          var pergunta = checkItems[j].querySelector('.check-label').textContent.trim();
+          var marcado = checkItems[j].querySelector('input[type="radio"]:checked');
+          itens.push({ pergunta: pergunta, resposta: marcado ? marcado.value : 'N/A' });
+        }
+
+        var obsInput = card.querySelector('.obs-input');
+        secoes.push({
+          titulo: nomeSecao,
+          itens: itens,
+          obs: obsInput ? obsInput.value.trim() : ''
+        });
+      }
+
+      var pneus = [];
+      var botoesPneu = document.querySelectorAll('.tire-btn');
+      for (var p = 0; p < botoesPneu.length; p++) {
+        var status = botoesPneu[p].getAttribute('data-status');
+        if (status) {
+          pneus.push({ pos: botoesPneu[p].getAttribute('data-pneu'), status: status });
+        }
+      }
+
+      var registro = {
+        id: Date.now(),
+        data: document.getElementById('dataInspecao').value,
+        placaCavalo: document.getElementById('placaCavalo').value.toUpperCase().trim(),
+        placaCarreta: document.getElementById('placaCarreta').value.toUpperCase().trim(),
+        motorista: document.getElementById('motorista').value.trim(),
+        inspetor: document.getElementById('inspetor').value.trim(),
+        tipos: tipos,
+        secoes: secoes,
+        pneus: pneus,
+        obsPneus: document.getElementById('obsPneus').value.trim(),
+        resultado: document.querySelector('input[name="resultadoFinal"]:checked').value,
+        obsGeral: document.getElementById('obsGeral').value.trim()
+      };
+
+      var lista = obterSalvas();
+      lista.unshift(registro);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+
+      document.getElementById('formChecklist').reset();
+      document.getElementById('dataInspecao').valueAsDate = new Date();
+      for (var k = 0; k < botoesPneu.length; k++) {
+        botoesPneu[k].removeAttribute('data-status');
+        botoesPneu[k].querySelector('span').textContent = '-';
+      }
+
+      alert('Inspeção salva com sucesso!');
+      mudarAba('lista');
+    }
+
+    function atualizarLista() {
+      var lista = obterSalvas();
+      document.getElementById('contadorSalvas').textContent = lista.length;
+      var container = document.getElementById('listaSalvas');
+
+      if (lista.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b;">Nenhuma inspe&ccedil;&atilde;o salva ainda.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < lista.length; i++) {
+        var item = lista[i];
+        var isAprov = (item.resultado === 'Aprovado');
+        var dataFormatada = item.data ? item.data.split('-').reverse().join('/') : '-';
+        html += '<div class="saved-card ' + (isAprov ? 'aprovado' : 'reprovado') + '">';
+        html += '  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">';
+        html += '    <strong style="font-size:1rem;">' + item.placaCavalo + (item.placaCarreta ? ' / ' + item.placaCarreta : '') + '</strong>';
+        html += '    <span class="badge ' + (isAprov ? 'badge-aprovado' : 'badge-reprovado') + '">' + item.resultado.toUpperCase() + '</span>';
+        html += '  </div>';
+        html += '  <div style="font-size:0.83rem; color:#475569; line-height:1.4;">';
+        html += '    <div><strong>Data:</strong> ' + dataFormatada + '</div>';
+        html += '    <div><strong>Motorista:</strong> ' + item.motorista + '</div>';
+        html += '    <div><strong>Inspetor:</strong> ' + item.inspetor + '</div>';
+        if (item.tipos.length) html += '    <div><strong>Ve&iacute;culo:</strong> ' + item.tipos.join(', ') + '</div>';
+        html += '  </div>';
+        html += '  <div class="saved-actions">';
+        html += '    <button type="button" class="btn-sm btn-share" onclick="compartilhar(' + item.id + ')">Compartilhar / WhatsApp</button>';
+        html += '    <button type="button" class="btn-sm btn-del" onclick="excluir(' + item.id + ')">Excluir</button>';
+        html += '  </div>';
+        html += '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function gerarTextoRelatorio(item) {
+      var dataFormatada = item.data ? item.data.split('-').reverse().join('/') : '-';
+      var txt = '*CHECKLIST DE INSPEÇÃO VEICULAR*\n';
+      txt += '*Status:* ' + item.resultado.toUpperCase() + '\n';
+      txt += '*Data:* ' + dataFormatada + '\n';
+      txt += '*Cavalo:* ' + item.placaCavalo + ' | *Carreta:* ' + (item.placaCarreta || '-') + '\n';
+      txt += '*Motorista:* ' + item.motorista + '\n';
+      txt += '*Inspetor:* ' + item.inspetor + '\n';
+      if (item.tipos.length) txt += '*Tipo:* ' + item.tipos.join(', ') + '\n';
+
+      for (var i = 0; i < item.secoes.length; i++) {
+        var sec = item.secoes[i];
+        txt += '\n*--- ' + sec.titulo.toUpperCase() + ' ---*\n';
+        for (var j = 0; j < sec.itens.length; j++) {
+          txt += '• ' + sec.itens[j].pergunta + ': *' + sec.itens[j].resposta + '*\n';
+        }
+        if (sec.obs) txt += '_Obs: ' + sec.obs + '_\n';
+      }
+
+      if (item.pneus.length) {
+        txt += '\n*--- PNEUS ---*\n';
+        var pList = [];
+        for (var p = 0; p < item.pneus.length; p++) {
+          pList.push(item.pneus[p].pos + ': ' + item.pneus[p].status);
+        }
+        txt += pList.join(' | ') + '\n';
+      }
+      if (item.obsPneus) txt += '_Obs Pneus: ' + item.obsPneus + '_\n';
+      if (item.obsGeral) txt += '\n*Obs Gerais:* ' + item.obsGeral + '\n';
+
+      return txt;
+    }
+
+    function compartilhar(id) {
+      var lista = obterSalvas();
+      var item = null;
+      for (var i = 0; i < lista.length; i++) {
+        if (lista[i].id === id) { item = lista[i]; break; }
+      }
+      if (!item) return;
+
+      var texto = gerarTextoRelatorio(item);
+      if (navigator.share) {
+        navigator.share({ title: 'Checklist ' + item.placaCavalo, text: texto }).catch(function() {});
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+      }
+    }
+
+    function excluir(id) {
+      if (!confirm('Deseja realmente excluir esta inspeção?')) return;
+      var lista = obterSalvas();
+      var novaLista = [];
+      for (var i = 0; i < lista.length; i++) {
+        if (lista[i].id !== id) novaLista.push(lista[i]);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(novaLista));
+      atualizarLista();
+    }
+  </script>
+</body>
+</html>
