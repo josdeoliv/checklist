@@ -39,7 +39,9 @@
 
     .form-group { margin-bottom: 10px; }
     label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
-    input[type="text"], input[type="date"], input[type="time"], textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; }
+
+    .km-info { font-size: 0.76rem; color: #1e40af; font-weight: 600; margin-top: 4px; background: #eff6ff; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #3b82f6; }
 
     .row { display: flex; gap: 8px; }
     .row > .form-group { flex: 1; }
@@ -77,7 +79,6 @@
     .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; color: white; }
     .badge-aprovado { background: var(--sim); }
     .badge-reprovado { background: var(--nao); }
-    .badge-pendente { background: #64748b; }
     .saved-actions { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
     .btn-sm { padding: 8px; font-size: 0.82rem; border-radius: 6px; flex: 1; border: none; font-weight: 600; cursor: pointer; }
     .btn-share { background: #dbeafe; color: #1e40af; }
@@ -119,6 +120,89 @@
     .tire-btn[data-status="RUIM"] { background: #dc2626; color: white; border-color: #7f1d1d; }
     .tire-legend { display: flex; gap: 10px; font-size: 0.75rem; justify-content: center; margin-bottom: 8px; font-weight: bold; flex-wrap: wrap; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+
+    /* Estilos Fotografias */
+    .photo-upload-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px;
+      background: #eff6ff;
+      border: 2px dashed #3b82f6;
+      border-radius: 8px;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .photo-thumb-wrap {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 1 / 1;
+    }
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(220, 38, 38, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Estilos Quadro de Assinatura */
+    .sig-box {
+      margin-bottom: 12px;
+    }
+    .sig-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .sig-canvas {
+      width: 100%;
+      height: 130px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      touch-action: none;
+      display: block;
+      cursor: crosshair;
+    }
+    .saved-media-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .saved-media-row img {
+      height: 55px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
 
     /* Assinatura / Emblema no canto inferior direito */
     .app-footer {
@@ -164,17 +248,17 @@
     <button type="button" class="tab-btn" id="tabLista" onclick="mudarAba('lista')">Salvas (<span id="contadorSalvas">0</span>)</button>
   </div>
 
-  <!-- ABA 1: NOVA INSPECAO -->
-  <div class="container" id="viewNovo">
+  <!-- ABA NOVA INSPECAO -->
+  <div id="viewNovo" class="container">
     <form id="formChecklist" onsubmit="salvarInspecao(event)">
 
       <!-- TIPO DE VEICULO -->
       <div class="section-card">
-        <div class="section-title">Tipo de Ve&iacute;culo</div>
+        <div class="section-title"><span>Tipo de Ve&iacute;culo</span></div>
         <div class="tipo-grid">
           <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Cavalinho"> Cavalinho</label>
-          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Bau Seco"> Ba&uacute; Seco</label>
-          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Bau Frigorifico"> Ba&uacute; Frigor&iacute;fico</label>
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Ba&uacute; Seco"> Ba&uacute; Seco</label>
+          <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Ba&uacute; Frigor&iacute;fico"> Ba&uacute; Frigor&iacute;fico</label>
           <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="Graneleiro"> Graneleiro</label>
           <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="BI-TREM"> BI-TREM</label>
           <label class="tipo-option"><input type="checkbox" name="tipoVeiculo" value="SIDER"> SIDER</label>
@@ -183,19 +267,26 @@
 
       <!-- IDENTIFICACAO -->
       <div class="section-card">
-        <div class="section-title">Identifica&ccedil;&atilde;o</div>
+        <div class="section-title"><span>Identifica&ccedil;&atilde;o</span></div>
         <div class="row">
           <div class="form-group">
             <label>Data *</label>
             <input type="date" id="dataInspecao" required>
           </div>
           <div class="form-group">
+            <label>KM Atual (Cavalo) *</label>
+            <input type="number" id="kmAtual" placeholder="Ex: 125400" min="0" required>
+            <div id="infoKmAnterior" class="km-info hidden"></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group">
             <label>Placa Cavalo *</label>
-            <input type="text" id="placaCavalo" placeholder="ABC-1D23" required style="text-transform: uppercase;">
+            <input type="text" id="placaCavalo" placeholder="ABC-1D23" maxlength="8" oninput="verificarKmAnterior()" required>
           </div>
           <div class="form-group">
             <label>Placa Carreta</label>
-            <input type="text" id="placaCarreta" placeholder="XYZ-9E87" style="text-transform: uppercase;">
+            <input type="text" id="placaCarreta" placeholder="XYZ-9A87" maxlength="8">
           </div>
         </div>
         <div class="row">
@@ -267,16 +358,16 @@
         <input type="text" class="obs-input" placeholder="OBS (Checklist Carreta):">
       </div>
 
-      <!-- 5. DIAGRAMA VISUAL DOS PNEUS -->
+      <!-- 5. INSPECAO DE PNEUS -->
       <div class="section-card" data-secao="Pneus">
         <div class="section-title">
           <span>Inspe&ccedil;&atilde;o de Pneus</span>
           <button type="button" class="btn-all-sim" onclick="marcarTodosPneusBom()">Todos OK</button>
         </div>
         <div class="tire-legend">
-          <span><i class="dot" style="background:#16a34a"></i>BOM (OK)</span>
-          <span><i class="dot" style="background:#eab308"></i>ATEN&Ccedil;&Atilde;O</span>
-          <span><i class="dot" style="background:#dc2626"></i>RUIM</span>
+          <span><i class="dot" style="background:#16a34a;"></i>BOM (OK)</span>
+          <span><i class="dot" style="background:#eab308;"></i>ATEN&Ccedil;&Atilde;O</span>
+          <span><i class="dot" style="background:#dc2626;"></i>RUIM</span>
         </div>
         <div class="truck-diagram">
           <div class="axle-label">1&ordm; Eixo - Direcional (Cavalo)</div>
@@ -355,12 +446,43 @@
             <button type="button" class="tire-btn" data-pneu="EST2" onclick="alternarPneu(this)">EST2<span>-</span></button>
           </div>
         </div>
-        <input type="text" class="obs-input" id="obsPneus" placeholder="OBS (Pneus / Sulcos / Calibragem):">
+        <input type="text" id="obsPneus" class="obs-input" placeholder="OBS (Pneus / Sulcos / Press&atilde;o):">
       </div>
 
-      <!-- 6. CONCLUSAO E SALVAR -->
+      <!-- 6. FOTOGRAFIAS -->
       <div class="section-card">
-        <div class="section-title">Resultado da Inspe&ccedil;&atilde;o</div>
+        <div class="section-title"><span>Fotografias (Opcional)</span></div>
+        <label class="photo-upload-btn" for="inputFotos">
+          &#128247; Tirar Foto ou Anexar da Galeria
+        </label>
+        <input type="file" id="inputFotos" accept="image/*" capture="environment" multiple class="hidden" onchange="processarFotos(event)">
+        <div id="previewFotos" class="photo-grid"></div>
+      </div>
+
+      <!-- 7. QUADROS DE ASSINATURA -->
+      <div class="section-card">
+        <div class="section-title"><span>Assinaturas</span></div>
+        
+        <div class="sig-box">
+          <div class="sig-header">
+            <label style="margin:0;">Assinatura do Motorista</label>
+            <button type="button" class="btn-all-sim" onclick="limparAssinatura('sigMotorista')">Limpar</button>
+          </div>
+          <canvas id="sigMotorista" class="sig-canvas"></canvas>
+        </div>
+
+        <div class="sig-box" style="margin-bottom:0;">
+          <div class="sig-header">
+            <label style="margin:0;">Assinatura do Inspetor</label>
+            <button type="button" class="btn-all-sim" onclick="limparAssinatura('sigInspetor')">Limpar</button>
+          </div>
+          <canvas id="sigInspetor" class="sig-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 8. RESULTADO DA INSPECAO -->
+      <div class="section-card">
+        <div class="section-title"><span>Resultado da Inspe&ccedil;&atilde;o</span></div>
         <div class="status-group">
           <label class="status-option">
             <input type="radio" name="resultadoFinal" value="Aprovado" required>
@@ -373,7 +495,7 @@
         </div>
         <div class="form-group">
           <label>Observa&ccedil;&otilde;es Gerais</label>
-          <textarea id="obsGeral" rows="3" placeholder="Anotacoes gerais da inspecao..."></textarea>
+          <textarea id="obsGeral" rows="3" placeholder="Anotações adicionais sobre a inspeção..."></textarea>
         </div>
         <button type="submit" class="btn-save">Salvar Inspe&ccedil;&atilde;o</button>
       </div>
@@ -381,29 +503,34 @@
     </form>
   </div>
 
-  <!-- ABA 2: INSPECOES SALVAS -->
-  <div class="container hidden" id="viewLista">
+  <!-- ABA LISTA SALVAS -->
+  <div id="viewLista" class="container hidden">
     <div id="listaSalvas"></div>
   </div>
 
-  <!-- ASSINATURA / EMBLEMA -->
+  <!-- RODAPE / ASSINATURA -->
   <footer class="app-footer">
     <div class="signature-badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        <path d="M9 12l2 2 4-4"/>
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
       </svg>
       <span>Created: JosdeOliv</span>
     </div>
   </footer>
 
   <script>
-    var STORAGE_KEY = 'checklists_veiculares_v1';
+    var STORAGE_KEY = 'checklist_veicular_v1';
+    var fotosAtuais = [];
+    var kmAnteriorEncontrado = null;
+    var estadoAssinaturas = { sigMotorista: false, sigInspetor: false };
 
-    document.addEventListener('DOMContentLoaded', function() {
+    window.onload = function() {
       document.getElementById('dataInspecao').valueAsDate = new Date();
       atualizarLista();
-    });
+      inicializarCanvas('sigMotorista');
+      inicializarCanvas('sigInspetor');
+    };
 
     function mudarAba(aba) {
       var isNovo = (aba === 'novo');
@@ -411,7 +538,12 @@
       document.getElementById('viewLista').classList.toggle('hidden', isNovo);
       document.getElementById('tabNovo').classList.toggle('active', isNovo);
       document.getElementById('tabLista').classList.toggle('active', !isNovo);
-      if (!isNovo) atualizarLista();
+      if (!isNovo) {
+        atualizarLista();
+      } else {
+        redimensionarCanvas('sigMotorista');
+        redimensionarCanvas('sigInspetor');
+      }
     }
 
     function marcarSecaoSim(btn) {
@@ -439,12 +571,168 @@
       }
     }
 
+    /* --- LOGICA DE KM ANTERIOR DO CAVALO --- */
+    function verificarKmAnterior() {
+      var placa = document.getElementById('placaCavalo').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var infoDiv = document.getElementById('infoKmAnterior');
+      kmAnteriorEncontrado = null;
+
+      if (placa.length < 7) {
+        infoDiv.classList.add('hidden');
+        return;
+      }
+
+      var lista = obterSalvas();
+      for (var i = 0; i < lista.length; i++) {
+        var placaSalva = (lista[i].placaCavalo || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (placaSalva === placa && lista[i].kmAtual !== undefined && lista[i].kmAtual !== '') {
+          kmAnteriorEncontrado = Number(lista[i].kmAtual);
+          var dataAnt = lista[i].data ? lista[i].data.split('-').reverse().join('/') : '';
+          infoDiv.textContent = 'KM anterior (' + dataAnt + '): ' + kmAnteriorEncontrado.toLocaleString('pt-BR') + ' km';
+          infoDiv.classList.remove('hidden');
+          return;
+        }
+      }
+      infoDiv.classList.add('hidden');
+    }
+
+    /* --- LOGICA DE FOTOGRAFIAS (COM COMPRESSAO) --- */
+    function processarFotos(event) {
+      var files = event.target.files;
+      if (!files || !files.length) return;
+
+      for (var i = 0; i < files.length; i++) {
+        comprimirImagem(files[i], function(base64) {
+          fotosAtuais.push(base64);
+          renderizarPreviewFotos();
+        });
+      }
+      event.target.value = '';
+    }
+
+    function comprimirImagem(file, callback) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          var maxDim = 800;
+          var w = img.width;
+          var h = img.height;
+
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.65));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderizarPreviewFotos() {
+      var grid = document.getElementById('previewFotos');
+      var html = '';
+      for (var i = 0; i < fotosAtuais.length; i++) {
+        html += '<div class="photo-thumb-wrap">';
+        html += '  <img src="' + fotosAtuais[i] + '" alt="Foto">';
+        html += '  <button type="button" class="photo-remove" onclick="removerFoto(' + i + ')">&times;</button>';
+        html += '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function removerFoto(index) {
+      fotosAtuais.splice(index, 1);
+      renderizarPreviewFotos();
+    }
+
+    /* --- LOGICA DO QUADRO DE ASSINATURA --- */
+    function redimensionarCanvas(id) {
+      var canvas = document.getElementById(id);
+      if (!canvas) return;
+      var rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && canvas.width !== Math.floor(rect.width)) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = 130;
+        var ctx = canvas.getContext('2d');
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a';
+      }
+    }
+
+    function inicializarCanvas(id) {
+      var canvas = document.getElementById(id);
+      redimensionarCanvas(id);
+      var ctx = canvas.getContext('2d');
+      var desenhando = false;
+
+      function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function iniciar(e) {
+        redimensionarCanvas(id);
+        desenhando = true;
+        estadoAssinaturas[id] = true;
+        var pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function mover(e) {
+        if (!desenhando) return;
+        e.preventDefault();
+        var pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function parar() {
+        desenhando = false;
+      }
+
+      canvas.addEventListener('mousedown', iniciar);
+      canvas.addEventListener('mousemove', mover);
+      window.addEventListener('mouseup', parar);
+
+      canvas.addEventListener('touchstart', iniciar, { passive: false });
+      canvas.addEventListener('touchmove', mover, { passive: false });
+      canvas.addEventListener('touchend', parar);
+    }
+
+    function limparAssinatura(id) {
+      var canvas = document.getElementById(id);
+      var ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      estadoAssinaturas[id] = false;
+    }
+
     function obterSalvas() {
       return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     }
 
     function salvarInspecao(e) {
       e.preventDefault();
+
+      var kmInformado = Number(document.getElementById('kmAtual').value);
+      if (kmAnteriorEncontrado !== null && kmInformado < kmAnteriorEncontrado) {
+        var confirmarKm = confirm('Atenção: O KM atual (' + kmInformado + ') é menor que o KM anterior registrado para este cavalo (' + kmAnteriorEncontrado + '). Deseja salvar mesmo assim?');
+        if (!confirmarKm) return;
+      }
 
       var tipos = [];
       var checksTipo = document.querySelectorAll('input[name="tipoVeiculo"]:checked');
@@ -484,9 +772,14 @@
         }
       }
 
+      var sigMotData = estadoAssinaturas.sigMotorista ? document.getElementById('sigMotorista').toDataURL('image/png') : '';
+      var sigInspData = estadoAssinaturas.sigInspetor ? document.getElementById('sigInspetor').toDataURL('image/png') : '';
+
       var registro = {
         id: Date.now(),
         data: document.getElementById('dataInspecao').value,
+        kmAtual: kmInformado,
+        kmAnterior: kmAnteriorEncontrado,
         placaCavalo: document.getElementById('placaCavalo').value.toUpperCase().trim(),
         placaCarreta: document.getElementById('placaCarreta').value.toUpperCase().trim(),
         motorista: document.getElementById('motorista').value.trim(),
@@ -495,16 +788,31 @@
         secoes: secoes,
         pneus: pneus,
         obsPneus: document.getElementById('obsPneus').value.trim(),
+        fotos: fotosAtuais.slice(),
+        assinaturaMotorista: sigMotData,
+        assinaturaInspetor: sigInspData,
         resultado: document.querySelector('input[name="resultadoFinal"]:checked').value,
         obsGeral: document.getElementById('obsGeral').value.trim()
       };
 
-      var lista = obterSalvas();
-      lista.unshift(registro);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+      try {
+        var lista = obterSalvas();
+        lista.unshift(registro);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+      } catch (err) {
+        alert('Memória do navegador cheia! Exclua inspeções antigas ou anexe menos fotos.');
+        return;
+      }
 
       document.getElementById('formChecklist').reset();
       document.getElementById('dataInspecao').valueAsDate = new Date();
+      document.getElementById('infoKmAnterior').classList.add('hidden');
+      kmAnteriorEncontrado = null;
+      fotosAtuais = [];
+      renderizarPreviewFotos();
+      limparAssinatura('sigMotorista');
+      limparAssinatura('sigInspetor');
+
       for (var k = 0; k < botoesPneu.length; k++) {
         botoesPneu[k].removeAttribute('data-status');
         botoesPneu[k].querySelector('span').textContent = '-';
@@ -536,10 +844,32 @@
         html += '  </div>';
         html += '  <div style="font-size:0.83rem; color:#475569; line-height:1.4;">';
         html += '    <div><strong>Data:</strong> ' + dataFormatada + '</div>';
+        if (item.kmAtual !== undefined && item.kmAtual !== '') {
+          var txtKm = Number(item.kmAtual).toLocaleString('pt-BR') + ' km';
+          if (item.kmAnterior !== null && item.kmAnterior !== undefined) {
+            var rodado = Number(item.kmAtual) - Number(item.kmAnterior);
+            txtKm += ' (Anterior: ' + Number(item.kmAnterior).toLocaleString('pt-BR') + ' | Rodado: ' + rodado.toLocaleString('pt-BR') + ' km)';
+          }
+          html += '    <div><strong>KM Cavalo:</strong> ' + txtKm + '</div>';
+        }
         html += '    <div><strong>Motorista:</strong> ' + item.motorista + '</div>';
         html += '    <div><strong>Inspetor:</strong> ' + item.inspetor + '</div>';
-        if (item.tipos.length) html += '    <div><strong>Ve&iacute;culo:</strong> ' + item.tipos.join(', ') + '</div>';
+        if (item.tipos && item.tipos.length) html += '    <div><strong>Ve&iacute;culo:</strong> ' + item.tipos.join(', ') + '</div>';
+        if (item.fotos && item.fotos.length) html += '    <div><strong>Fotos anexadas:</strong> ' + item.fotos.length + '</div>';
         html += '  </div>';
+
+        if ((item.fotos && item.fotos.length) || item.assinaturaMotorista || item.assinaturaInspetor) {
+          html += '  <div class="saved-media-row">';
+          if (item.fotos) {
+            for (var f = 0; f < item.fotos.length; f++) {
+              html += '<img src="' + item.fotos[f] + '" alt="Foto">';
+            }
+          }
+          if (item.assinaturaMotorista) html += '<img src="' + item.assinaturaMotorista + '" title="Assinatura Motorista" alt="Assinatura Motorista">';
+          if (item.assinaturaInspetor) html += '<img src="' + item.assinaturaInspetor + '" title="Assinatura Inspetor" alt="Assinatura Inspetor">';
+          html += '  </div>';
+        }
+
         html += '  <div class="saved-actions">';
         html += '    <button type="button" class="btn-sm btn-share" onclick="compartilhar(' + item.id + ')">Compartilhar / WhatsApp</button>';
         html += '    <button type="button" class="btn-sm btn-del" onclick="excluir(' + item.id + ')">Excluir</button>';
@@ -549,15 +879,32 @@
       container.innerHTML = html;
     }
 
+    function excluir(id) {
+      if (!confirm('Deseja realmente excluir esta inspeção?')) return;
+      var lista = obterSalvas().filter(function(item) { return item.id !== id; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+      atualizarLista();
+    }
+
     function gerarTextoRelatorio(item) {
       var dataFormatada = item.data ? item.data.split('-').reverse().join('/') : '-';
       var txt = '*CHECKLIST DE INSPEÇÃO VEICULAR*\n';
       txt += '*Status:* ' + item.resultado.toUpperCase() + '\n';
       txt += '*Data:* ' + dataFormatada + '\n';
       txt += '*Cavalo:* ' + item.placaCavalo + ' | *Carreta:* ' + (item.placaCarreta || '-') + '\n';
+
+      if (item.kmAtual !== undefined && item.kmAtual !== '') {
+        txt += '*KM Atual:* ' + Number(item.kmAtual).toLocaleString('pt-BR') + ' km';
+        if (item.kmAnterior !== null && item.kmAnterior !== undefined) {
+          var dif = Number(item.kmAtual) - Number(item.kmAnterior);
+          txt += ' (Ant: ' + Number(item.kmAnterior).toLocaleString('pt-BR') + ' km | Dif: +' + dif.toLocaleString('pt-BR') + ' km)';
+        }
+        txt += '\n';
+      }
+
       txt += '*Motorista:* ' + item.motorista + '\n';
       txt += '*Inspetor:* ' + item.inspetor + '\n';
-      if (item.tipos.length) txt += '*Tipo:* ' + item.tipos.join(', ') + '\n';
+      if (item.tipos && item.tipos.length) txt += '*Tipo:* ' + item.tipos.join(', ') + '\n';
 
       for (var i = 0; i < item.secoes.length; i++) {
         var sec = item.secoes[i];
@@ -568,7 +915,7 @@
         if (sec.obs) txt += '_Obs: ' + sec.obs + '_\n';
       }
 
-      if (item.pneus.length) {
+      if (item.pneus && item.pneus.length) {
         txt += '\n*--- PNEUS ---*\n';
         var pList = [];
         for (var p = 0; p < item.pneus.length; p++) {
@@ -578,6 +925,12 @@
       }
       if (item.obsPneus) txt += '_Obs Pneus: ' + item.obsPneus + '_\n';
       if (item.obsGeral) txt += '\n*Obs Gerais:* ' + item.obsGeral + '\n';
+
+      var extras = [];
+      if (item.fotos && item.fotos.length) extras.push(item.fotos.length + ' foto(s) anexada(s)');
+      if (item.assinaturaMotorista) extras.push('Assinatura Motorista OK');
+      if (item.assinaturaInspetor) extras.push('Assinatura Inspetor OK');
+      if (extras.length) txt += '\n_Registros no app: ' + extras.join(' | ') + '_\n';
 
       return txt;
     }
@@ -596,17 +949,6 @@
       } else {
         window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
       }
-    }
-
-    function excluir(id) {
-      if (!confirm('Deseja realmente excluir esta inspeção?')) return;
-      var lista = obterSalvas();
-      var novaLista = [];
-      for (var i = 0; i < lista.length; i++) {
-        if (lista[i].id !== id) novaLista.push(lista[i]);
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(novaLista));
-      atualizarLista();
     }
   </script>
 </body>
